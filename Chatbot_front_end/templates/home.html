@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Login - Your Company</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #d64c8f, #375a9b);
+            font-family: Arial, sans-serif;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 8px;
+            width: 350px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .logo {
+            width: 100px;
+            margin-bottom: 15px;
+        }
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #d64c8f;
+            letter-spacing: 2px;
+        }
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        label.remember {
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 25px;
+            cursor: pointer;
+        }
+        button.login-btn {
+            width: 100%;
+            background-color: #d64c8f;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button.login-btn:hover {
+            background-color: #b33d76;
+        }
+        .signup-link {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #888;
+        }
+        .signup-link a {
+            color: #d64c8f;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <img src="{{ url_for('static', filename='logo/AskG_logo.png') }}" alt="Company Logo" class="logo" />
+
+        <div class="company-name">AskG</div>
+        <form method="POST" action="{{ url_for('login') }}">
+            <input type="email" name="email" placeholder="Email" required />
+            <input type="password" name="password" placeholder="Password" required />
+            <label class="remember">
+                <input type="checkbox" name="remember" />
+                Remember me
+            </label>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        <div class="signup-link">
+            Not a member? <a href="{{ url_for('signup') }}">Sign up now</a>
+        </div>
+    </div>
+</body>
+</html>

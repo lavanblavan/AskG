@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>{{ title or "Sign Up - Your Company" }}</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #d64c8f, #375a9b);
+            font-family: Arial, sans-serif;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .signup-container {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 8px;
+            width: 350px;
+            max-width: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-align: center;
+            overflow: visible;
+            box-sizing: border-box;
+        }
+        .logo {
+            max-height: 100px;
+            width: auto;
+            margin-bottom: 15px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #d64c8f;
+            letter-spacing: 2px;
+        }
+        h2, h3 {
+            color: #d64c8f;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 6px 0 12px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button.signup-btn {
+            width: 100%;
+            background-color: #d64c8f;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button.signup-btn:hover {
+            background-color: #b33d76;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 480px) {
+            body {
+                height: auto;
+                padding: 40px 10px;
+            }
+            .signup-container {
+                width: 100%;
+                padding: 30px 20px;
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .company-name {
+                font-size: 20px;
+            }
+            h2, h3 {
+                font-size: 20px;
+            }
+            input[type="text"],
+            input[type="email"],
+            input[type="password"],
+            button.signup-btn {
+                font-size: 14px;
+                padding: 10px;
+            }
+            .logo {
+                max-height: 80px;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-container">
+        <!-- Logo -->
+        <img src="{{ url_for('static', filename='logo/AskG_logo.png') }}" alt="Company Logo" class="logo" />
+
+        <h3>Sign Up</h3>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+        <div class="success">{{ success }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('signup') }}">
+            <input type="text" name="name" placeholder="Name" value="{{ request.form.name }}" required />
+            <input type="text" name="address" placeholder="Address" value="{{ request.form.address }}" required />
+            <input type="text" name="nic" placeholder="NIC Number" value="{{ request.form.nic }}" required />
+            <input type="email" name="email" placeholder="Email" value="{{ request.form.email }}" required />
+            <input type="password" name="password" placeholder="Password" required />
+            <input type="password" name="confirm_password" placeholder="Confirm Password" required />
+            <button type="submit" class="signup-btn">Sign Up</button>
+        </form>
+    </div>
+</body>
+</html>

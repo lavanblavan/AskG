@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chatbot with Sidebar & File Upload</title>
+<style>
+  /* Basic resets */
+  * {
+    box-sizing: border-box;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f2f5;
+  }
+
+  body {
+    display: flex;
+    overflow: hidden;
+    height: 100vh; /* Ensure full viewport height */
+  }
+
+  /* Sidebar styles */
+  #sidebar {
+    width: 260px;
+    background: #1f2937;
+    color: #eee;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 10px;
+    height: 100vh; /* full height */
+    overflow-y: auto;
+  }
+  #sidebar h2 {
+    margin: 0 0 20px 15px;
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+  #new-chat-btn {
+    background: #3b82f6;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.3s ease;
+  }
+  #new-chat-btn:hover {
+    background: #2563eb;
+  }
+
+  /* Chat history list */
+  #chat-history {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-left: 10px;
+  }
+  .chat-history-item {
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    background: #374151;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s ease;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .chat-history-item.active,
+  .chat-history-item:hover {
+    background: #2563eb;
+  }
+
+  /* Chat container */
+  #chat-container {
+    flex-grow: 1;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #ddd;
+    height: 100vh; /* full height */
+  }
+
+  /* Chat header */
+  #chat-header {
+    padding: 18px 24px;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    font-size: 1.3rem;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 12px; /* space between logo and text */
+    flex-shrink: 0;
+  }
+  .chat-logo {
+    height: 40px;
+    width: auto;
+    border-radius: 6px;
+    object-fit: contain;
+  }
+  .chat-title {
+    flex-shrink: 0;
+  }
+
+  /* Messages container */
+  #chat-messages {
+    flex-grow: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #f9fafb;
+    display: flex;
+    flex-direction: column;
+  }
+  .message {
+    max-width: 75%;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .message.bot {
+    background: #e5e7eb;
+    color: #111827;
+    align-self: flex-start;
+    border-top-left-radius: 0;
+  }
+  .message.user {
+    background: #2563eb;
+    color: white;
+    align-self: flex-end;
+    border-top-right-radius: 0;
+  }
+
+  /* Input area */
+  #input-area {
+    padding: 12px 20px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #ddd;
+    flex-shrink: 0;
+  }
+  #input-area input[type="text"] {
+    flex-grow: 1;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    outline: none;
+    margin-left: 10px;
+  }
+  #input-area button.send-btn {
+    background: #2563eb;
+    border: none;
+    border-radius: 20px;
+    padding: 12px 20px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 12px;
+    transition: background 0.3s ease;
+  }
+  #input-area button.send-btn:hover {
+    background: #1e40af;
+  }
+
+  /* File upload button (+) */
+  #file-upload-label {
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+    font-size: 24px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+    transition: background 0.3s ease;
+  }
+  #file-upload-label:hover {
+    background: #1e40af;
+  }
+  #file-upload-input {
+    display: none;
+  }
+
+  /* Scrollbar styling */
+  #chat-messages::-webkit-scrollbar,
+  #chat-history::-webkit-scrollbar {
+    width: 8px;
+  }
+  #chat-messages::-webkit-scrollbar-thumb,
+  #chat-history::-webkit-scrollbar-thumb {
+    background: rgba(37, 99, 235, 0.4);
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" role="navigation" aria-label="Chat history and new chat">
+    <h2>Chats</h2>
+    <button id="new-chat-btn" aria-label="Start new chat">+ New Chat</button>
+    <div id="chat-history" role="list" aria-live="polite" aria-relevant="additions">
+      <!-- Previous chats will be listed here -->
+    </div>
+  </aside>
+
+  <!-- Main chat area -->
+  <section id="chat-container" role="main" aria-label="Chatbot conversation">
+    <header id="chat-header">
+      <img src="{{ url_for('static', filename='logo/AskG_logo.png') }}" alt="AskG Logo" class="chat-logo" />
+      <span class="chat-title">Chatbot</span>
+    </header>
+    <div id="chat-messages" aria-live="polite" aria-relevant="additions">
+      <!-- Chat messages appear here -->
+      <div class="message bot">Hello! How can I help you today?</div>
+    </div>
+    <form id="input-area" onsubmit="return sendMessage();">
+      <label for="file-upload-input" id="file-upload-label" title="Upload file" aria-label="Upload file">+</label>
+      <input type="file" id="file-upload-input" aria-label="File upload" />
+      <input type="text" id="user-input" placeholder="Type your message..." autocomplete="off" required aria-describedby="file-upload-label" />
+      <button type="submit" class="send-btn" aria-label="Send message">Send</button>
+    </form>
+  </section>
+
+<script>
+  // Chat history storage
+  let chats = [];
+  let currentChatIndex = null;
+
+  const chatHistoryEl = document.getElementById('chat-history');
+  const chatMessagesEl = document.getElementById('chat-messages');
+  const chatHeaderEl = document.getElementById('chat-header');
+  const userInputEl = document.getElementById('user-input');
+  const fileUploadInput = document.getElementById('file-upload-input');
+
+  // Create a new chat session
+  function newChat() {
+    const chatTitle = `Chat ${chats.length + 1}`;
+    const newChatObj = { title: chatTitle, messages: [{sender:'bot', text: "Hello! How can I help you today?"}] };
+    chats.push(newChatObj);
+    currentChatIndex = chats.length - 1;
+    renderChatHistory();
+    renderChatMessages();
+  }
+
+  // Render chat history list in sidebar
+  function renderChatHistory() {
+    chatHistoryEl.innerHTML = '';
+    chats.forEach((chat, idx) => {
+      const div = document.createElement('div');
+      div.textContent = chat.title;
+      div.className = 'chat-history-item' + (idx === currentChatIndex ? ' active' : '');
+      div.setAttribute('role', 'listitem');
+      div.tabIndex = 0;
+      div.onclick = () => {
+        currentChatIndex = idx;
+        renderChatHistory();
+        renderChatMessages();
+      };
+      div.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          currentChatIndex = idx;
+          renderChatHistory();
+          renderChatMessages();
+        }
+      }
+      chatHistoryEl.appendChild(div);
+    });
+  }
+
+  // Render messages for current chat
+  function renderChatMessages() {
+    chatMessagesEl.innerHTML = '';
+    if(currentChatIndex === null) {
+      chatMessagesEl.innerHTML = '<div class="message bot">Start a new chat!</div>';
+      chatHeaderEl.querySelector('.chat-title').textContent = 'Chatbot';
+      return;
+    }
+    const chat = chats[currentChatIndex];
+    chatHeaderEl.querySelector('.chat-title').textContent = chat.title;
+    chat.messages.forEach(msg => {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message ' + msg.sender;
+      msgDiv.textContent = msg.text;
+      chatMessagesEl.appendChild(msgDiv);
+    });
+    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+  }
+
+  // Append a message to the current chat
+  function appendMessage(sender, text) {
+    if(currentChatIndex === null) newChat();
+    chats[currentChatIndex].messages.push({sender, text});
+    renderChatMessages();
+  }
+
+  // Handle sending message
+  function sendMessage() {
+    const message = userInputEl.value.trim();
+    if (!message) return false;
+    appendMessage('user', message);
+    userInputEl.value = '';
+
+    // Simulate bot response (replace with real backend API call)
+    setTimeout(() => {
+      appendMessage('bot', "You said: " + message);
+    }, 800);
+
+    return false; // prevent form submit reload
+  }
+
+  // Handle new chat button click
+  document.getElementById('new-chat-btn').onclick = newChat;
+
+  // Initialize with one chat
+  newChat();
+
+  // Handle file uploads by sending to backend
+  fileUploadInput.addEventListener('change', async (e) => {
+    if (!e.target.files.length) return;
+    const file = e.target.files[0];
+    const fileName = file.name;
+
+    appendMessage('user', `[Uploading file: ${fileName}]`);
+
+    // Prepare form data
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('/upload_file', {
+        method: 'POST',
+        body: formData,
+        credentials: 'same-origin'  // send cookies for session
+      });
+      const result = await response.json();
+
+      if (response.ok) {
+        appendMessage('bot', `File "${fileName}" uploaded successfully.`);
+      } else {
+        appendMessage('bot', `Error uploading file: ${result.error || 'Unknown error'}`);
+      }
+    } catch (err) {
+      appendMessage('bot', 'Network error uploading file.');
+    }
+
+    // Reset file input to allow same file upload again if needed
+    fileUploadInput.value = '';
+  });
+</script>
+
+</body>
+</html>
